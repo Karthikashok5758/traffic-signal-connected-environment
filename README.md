@@ -21,6 +21,15 @@ Traditional traffic signals give drivers no advance information — they only se
 
 This design means the signal itself operates autonomously (like a real traffic light), while RFID acts as the driver-identification layer that gates who receives cloud notifications — rather than every passing vehicle triggering an alert.
 
+## A note on scale
+
+This is a working **prototype**, not a production deployment — but the architecture is designed to scale. A few choices here were made specifically for prototype-stage feasibility:
+
+- **Why Blynk, not a full cloud backend:** setting up dedicated cloud infrastructure (AWS/GCP/Azure IoT services) wasn't feasible on a student budget. Blynk was used as a low-cost stand-in to demonstrate the same core requirement — real-time data transfer from the microcontroller to a cloud layer that triggers an event (here, a notification). In a real-world/large-scale deployment, this would be replaced with a proper cloud provider (Google Cloud IoT, AWS IoT Core, or similar) for the same microcontroller → cloud → event-trigger pipeline, just with production-grade reliability, scale, and security.
+- **Why an LED, not an actual car infotainment display:** the LED here represents where the real signal would surface in production — a vehicle's infotainment system. Swapping the notification target from a phone/LED to an in-car display is a software-layer change (a different notification endpoint), not a redesign of the underlying detection-to-alert pipeline.
+
+In short: the RFID → microcontroller → cloud → notification flow is the part that generalizes to a real deployment; Blynk and the LED are prototype-stage substitutes for the cloud backend and in-car display a production system would use.
+
 ## Hardware
 
 | Component | Role | Pin (from source) |
@@ -85,6 +94,12 @@ traffic-signal-connected-environment/
 - Machine-learning-based predictive signal control
 - 5G/Edge computing for lower-latency updates
 - Multi-modal traffic management (public + private vehicles)
+
+## Known Limitations
+
+- **RFID range is short-distance, not true "approaching from 300m" detection.** The "signal ahead in 300 meters" framing used in earlier project messaging describes the intended real-world use case, not the actual sensing range of the MFRC522 reader — which requires the tag to be within a few centimeters. A production version would need a longer-range detection method (e.g. BLE beacons, V2I radio, or GPS geofencing) to genuinely detect vehicles from hundreds of meters away.
+- **Authorized RFID UIDs are hardcoded**, not dynamically managed. Adding or removing an authorized tag currently means editing and reflashing the firmware — there's no admin interface or database-backed registration system, which would be necessary for any real multi-vehicle deployment.
+- **Single-intersection, single-reader design.** The current prototype doesn't coordinate between multiple signals or readers, so it doesn't yet reflect a networked, city-wide system.
 
 ## Citation
 
